@@ -1,26 +1,27 @@
 
-struct TreeNode* build(struct TreeNode* root, int val) {
-    if (root == NULL) {
-        struct TreeNode* node = malloc(sizeof(struct TreeNode));
-        node->val = val;
-        node->left = NULL;
-        node->right = NULL;
-        return node;
-    }
+struct TreeNode* build(int* preorder, int size, int* index, int min, int max) {
+    if (*index >= size)
+        return NULL;
 
-    if (val < root->val)
-        root->left = build(root->left, val);
-    else
-        root->right = build(root->right, val);
+    int val = preorder[*index];
+
+    if (val <= min || val >= max)
+        return NULL;
+
+    struct TreeNode* root = malloc(sizeof(struct TreeNode));
+    root->val = val;
+    root->left = NULL;
+    root->right = NULL;
+
+    (*index)++;
+
+    root->left = build(preorder, size, index, min, val);
+    root->right = build(preorder, size, index, val, max);
 
     return root;
 }
 
 struct TreeNode* bstFromPreorder(int* preorder, int preorderSize) {
-    struct TreeNode* root = NULL;
-
-    for (int i = 0; i < preorderSize; i++)
-        root = build(root, preorder[i]);
-
-    return root;
+    int index = 0;
+    return build(preorder, preorderSize, &index, INT_MIN, INT_MAX);
 }
