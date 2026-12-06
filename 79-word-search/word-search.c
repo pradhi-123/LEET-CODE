@@ -1,33 +1,39 @@
 
-bool dfs(char** board, int m, int n, int i, int j, char* word, int k) {
-    if (word[k] == '\0')
-        return true;
+int dfs(char** board, int rows, int cols, char* word,
+        int r, int c, int index) {
 
-    if (i < 0 || j < 0 || i >= m || j >= n ||
-        board[i][j] != word[k])
-        return false;
+    if (word[index] == '\0')
+        return 1;
 
-    char temp = board[i][j];
-    board[i][j] = '#';
+    if (r < 0 || c < 0 || r >= rows || c >= cols)
+        return 0;
 
-    bool found =
-        dfs(board, m, n, i+1, j, word, k+1) ||
-        dfs(board, m, n, i-1, j, word, k+1) ||
-        dfs(board, m, n, i, j+1, word, k+1) ||
-        dfs(board, m, n, i, j-1, word, k+1);
+    if (board[r][c] != word[index])
+        return 0;
 
-    board[i][j] = temp;
+    char temp = board[r][c];
+    board[r][c] = '#';
+
+    int found =
+        dfs(board, rows, cols, word, r + 1, c, index + 1) ||
+        dfs(board, rows, cols, word, r - 1, c, index + 1) ||
+        dfs(board, rows, cols, word, r, c + 1, index + 1) ||
+        dfs(board, rows, cols, word, r, c - 1, index + 1);
+
+    board[r][c] = temp;
 
     return found;
 }
 
-bool exist(char** board, int boardSize, int* boardColSize, char* word) {
-    int m = boardSize;
-    int n = boardColSize[0];
+bool exist(char** board, int boardSize, int* boardColSize,
+           char* word) {
 
-    for (int i = 0; i < m; i++) {
-        for (int j = 0; j < n; j++) {
-            if (dfs(board, m, n, i, j, word, 0))
+    int rows = boardSize;
+    int cols = boardColSize[0];
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (dfs(board, rows, cols, word, i, j, 0))
                 return true;
         }
     }
