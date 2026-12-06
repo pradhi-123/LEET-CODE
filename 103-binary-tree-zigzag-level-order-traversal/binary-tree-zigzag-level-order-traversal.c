@@ -1,30 +1,27 @@
 
 int** zigzagLevelOrder(struct TreeNode* root, int* returnSize, int** returnColumnSizes) {
-    int **ans = malloc(1000 * sizeof(int*));
+    int **res = malloc(1000 * sizeof(int*));
     *returnColumnSizes = malloc(1000 * sizeof(int));
-
     *returnSize = 0;
 
     if (root == NULL)
-        return ans;
+        return res;
 
     struct TreeNode* q[10000];
     int front = 0, rear = 0;
-    int level = 0;
+    int leftToRight = 1;
 
     q[rear++] = root;
 
     while (front < rear) {
         int size = rear - front;
-
-        ans[level] = malloc(size * sizeof(int));
-        (*returnColumnSizes)[level] = size;
+        int *level = malloc(size * sizeof(int));
 
         for (int i = 0; i < size; i++) {
             struct TreeNode* temp = q[front++];
 
-            int index = (level % 2 == 0) ? i : size - 1 - i;
-            ans[level][index] = temp->val;
+            int index = leftToRight ? i : size - 1 - i;
+            level[index] = temp->val;
 
             if (temp->left)
                 q[rear++] = temp->left;
@@ -33,9 +30,12 @@ int** zigzagLevelOrder(struct TreeNode* root, int* returnSize, int** returnColum
                 q[rear++] = temp->right;
         }
 
-        level++;
+        res[*returnSize] = level;
+        (*returnColumnSizes)[*returnSize] = size;
+        (*returnSize)++;
+
+        leftToRight = !leftToRight;
     }
 
-    *returnSize = level;
-    return ans;
+    return res;
 }
