@@ -1,25 +1,32 @@
 
-int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
-    int *ans = malloc((numsSize-k+1) * sizeof(int));
-    int *dq = malloc(numsSize * sizeof(int));
+#include <stdlib.h>
 
-    int front = 0, rear = 0;
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
     *returnSize = 0;
+
+    if (numsSize == 0 || k <= 0 || k > numsSize)
+        return NULL;
+
+    int *res = malloc((numsSize - k + 1) * sizeof(int));
+    int *deque = malloc(numsSize * sizeof(int));
+
+    int front = 0, rear = -1;
 
     for (int i = 0; i < numsSize; i++) {
 
-        while (front < rear && dq[front] <= i-k)
+        while (front <= rear && deque[front] <= i - k)
             front++;
 
-        while (front < rear && nums[dq[rear-1]] <= nums[i])
+        while (front <= rear && nums[deque[rear]] <= nums[i])
             rear--;
 
-        dq[rear++] = i;
+        deque[++rear] = i;
 
-        if (i >= k-1)
-            ans[(*returnSize)++] = nums[dq[front]];
+        if (i >= k - 1) {
+            res[(*returnSize)++] = nums[deque[front]];
+        }
     }
 
-    free(dq);
-    return ans;
+    free(deque);
+    return res;
 }
