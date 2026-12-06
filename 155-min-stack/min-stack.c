@@ -1,31 +1,33 @@
+
 #include <stdlib.h>
+#include <limits.h>
 
 typedef struct {
     int stack[30000];
     int minStack[30000];
     int top;
+    int minTop;
 } MinStack;
 
 MinStack* minStackCreate() {
     MinStack* obj = malloc(sizeof(MinStack));
     obj->top = -1;
+    obj->minTop = -1;
     return obj;
 }
 
-void minStackPush(MinStack* obj, int value) {
-    obj->top++;
-    obj->stack[obj->top] = value;
+void minStackPush(MinStack* obj, int val) {
+    obj->stack[++obj->top] = val;
 
-    if (obj->top == 0)
-        obj->minStack[obj->top] = value;
-    else if (value < obj->minStack[obj->top - 1])
-        obj->minStack[obj->top] = value;
-    else
-        obj->minStack[obj->top] = obj->minStack[obj->top - 1];
+    if (obj->minTop == -1 || val <= obj->minStack[obj->minTop])
+        obj->minStack[++obj->minTop] = val;
 }
 
 void minStackPop(MinStack* obj) {
-    obj->top--;
+    int val = obj->stack[obj->top--];
+
+    if (val == obj->minStack[obj->minTop])
+        obj->minTop--;
 }
 
 int minStackTop(MinStack* obj) {
@@ -33,7 +35,7 @@ int minStackTop(MinStack* obj) {
 }
 
 int minStackGetMin(MinStack* obj) {
-    return obj->minStack[obj->top];
+    return obj->minStack[obj->minTop];
 }
 
 void minStackFree(MinStack* obj) {
