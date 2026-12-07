@@ -1,6 +1,6 @@
-
 typedef struct {
-    int s1[100], s2[100];
+    int s1[100];
+    int s2[100];
     int top1, top2;
 } MyQueue;
 
@@ -20,7 +20,6 @@ int myQueuePop(MyQueue* obj) {
         while (obj->top1 != -1)
             obj->s2[++obj->top2] = obj->s1[obj->top1--];
     }
-
     return obj->s2[obj->top2--];
 }
 
@@ -29,7 +28,6 @@ int myQueuePeek(MyQueue* obj) {
         while (obj->top1 != -1)
             obj->s2[++obj->top2] = obj->s1[obj->top1--];
     }
-
     return obj->s2[obj->top2];
 }
 
