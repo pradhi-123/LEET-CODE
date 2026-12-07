@@ -1,32 +1,35 @@
-/**
- * Definition for singly-linked list.
- * struct ListNode {
- *     int val;
- *     struct ListNode *next;
- * };
- */
+
 struct ListNode* reverseKGroup(struct ListNode* head, int k) {
-    struct ListNode *curr = head;
-    struct ListNode *prev = NULL;
-    struct ListNode *next = NULL;
-    struct ListNode *temp = head;
-    int count = 0;
-    while (temp != NULL && count < k)
-    {
-        temp = temp->next;
-        count++;
+    struct ListNode dummy;
+    dummy.next = head;
+
+    struct ListNode *groupPrev = &dummy;
+
+    while (1) {
+        struct ListNode *kth = groupPrev;
+
+        for (int i = 0; i < k && kth != NULL; i++) {
+            kth = kth->next;
+        }
+
+        if (kth == NULL)
+            break;
+
+        struct ListNode *groupNext = kth->next;
+        struct ListNode *prev = groupNext;
+        struct ListNode *curr = groupPrev->next;
+
+        while (curr != groupNext) {
+            struct ListNode *temp = curr->next;
+            curr->next = prev;
+            prev = curr;
+            curr = temp;
+        }
+
+        struct ListNode *temp = groupPrev->next;
+        groupPrev->next = kth;
+        groupPrev = temp;
     }
-    if (count < k)
-        return head;
-    count = 0;
-    while (curr != NULL && count < k)
-    {
-        next = curr->next;
-        curr->next = prev;
-        prev = curr;
-        curr = next;
-        count++;
-    }
-    head->next = reverseKGroup(curr, k);
-    return prev;
+
+    return dummy.next;
 }
