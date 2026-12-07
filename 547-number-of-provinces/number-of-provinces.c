@@ -1,35 +1,26 @@
+void dfs(int** a, int n, int i, int* visited) {
+    visited[i] = 1;
 
-void dfs(int node, int n, int** isConnected, int* visited)
-{
-    visited[node] = 1;
-
-    for(int i = 0; i < n; i++)
-    {
-        if(isConnected[node][i] == 1 && !visited[i])
-        {
-            dfs(i, n, isConnected, visited);
+    for(int j = 0; j < n; j++) {
+        if(a[i][j] == 1 && !visited[j]) {
+            dfs(a, n, j, visited);
         }
     }
 }
 
-int findCircleNum(int** isConnected, int isConnectedSize, int* isConnectedColSize)
-{
-    int n = isConnectedSize;
+int findCircleNum(int** isConnected, int n, int* isConnectedColSize) {
     int visited[n];
-
     for(int i = 0; i < n; i++)
         visited[i] = 0;
 
-    int provinces = 0;
+    int count = 0;
 
-    for(int i = 0; i < n; i++)
-    {
-        if(!visited[i])
-        {
-            dfs(i, n, isConnected, visited);
-            provinces++;
+    for(int i = 0; i < n; i++) {
+        if(!visited[i]) {
+            dfs(isConnected, n, i, visited);
+            count++;
         }
     }
 
-    return provinces;
+    return count;
 }
