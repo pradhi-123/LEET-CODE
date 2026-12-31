@@ -1,13 +1,26 @@
+#include <stdlib.h>
+#include <string.h>
+
 char* frequencySort(char* s)
 {
     int n = strlen(s);
-    int buck[128][2] = {0};
+    int freq[128] = {0};
+    int count[n + 1];
+    char buck[n + 1][128];
+
+    for(int i = 0; i <= n; i++)
+        count[i] = 0;
 
     for(int i = 0; i < n; i++)
+        freq[(unsigned char)s[i]]++;
+
+    for(int i = 0; i < 128; i++)
     {
-        int c = (int)s[i];
-        buck[c][0] = c;
-        buck[c][1]++;
+        if(freq[i] > 0)
+        {
+            int f = freq[i];
+            buck[f][count[f]++] = (char)i;
+        }
     }
 
     char *ans = malloc(n + 1);
@@ -15,13 +28,10 @@ char* frequencySort(char* s)
 
     for(int i = n; i >= 1; i--)
     {
-        for(int j = 0; j < 128; j++)
+        for(int j = 0; j < count[i]; j++)
         {
-            if(buck[j][1] == i)
-            {
-                for(int x = 0; x < i; x++)
-                    ans[k++] = (char)buck[j][0];
-            }
+            for(int x = 0; x < i; x++)
+                ans[k++] = buck[i][j];
         }
     }
 
