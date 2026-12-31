@@ -15,7 +15,7 @@ int maximumGap(int* nums, int numsSize)
     if(min == max)
         return 0;
 
-    int width = (int)ceil((double)(max - min) / (numsSize - 1));
+    int width = ceil((double)(max - min) / (numsSize - 1));
     int k = (max - min) / width + 1;
     int buck[k][2];
     int count[k];
