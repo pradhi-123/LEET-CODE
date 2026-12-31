@@ -4,113 +4,82 @@
 #define SIZE 200003
 
 struct Bucket {
-    int key;
-    int val;
-    int used;
+    int key, val, used;
 };
 
 int getIdx(int num, int width)
 {
     if(num < 0)
         return (num + 1) / width - 1;
-
     return num / width;
 }
 
 int hash(int key)
 {
-    int idx = key % SIZE;
-
-    if(idx < 0)
-        idx += SIZE;
-
-    return idx;
+    int h = key % SIZE;
+    if(h < 0) h += SIZE;
+    return h;
 }
 
-bool search(struct Bucket buck[], int idx, int num, int valueDiff)
+bool search(struct Bucket b[], int key, int num, int diff)
 {
-    int h = hash(idx);
+    int h = hash(key);
 
-    while(buck[h].used != 0)
+    while(b[h].used)
     {
-        if(buck[h].used == 1 && buck[h].key == idx)
-            return llabs((long long)num - buck[h].val) <= valueDiff;
+        if(b[h].used == 1 && b[h].key == key)
+            return abs(num - b[h].val) <= diff;
 
         h = (h + 1) % SIZE;
     }
-
     return false;
 }
 
-void insert(struct Bucket buck[], int idx, int num)
+void insert(struct Bucket b[], int key, int num)
 {
-    int h = hash(idx);
-    int del = -1;
+    int h = hash(key);
 
-    while(buck[h].used != 0)
-    {
-        if(buck[h].used == 2 && del == -1)
-            del = h;
-
-        if(buck[h].used == 1 && buck[h].key == idx)
-        {
-            buck[h].val = num;
-            return;
-        }
-
+    while(b[h].used == 1)
         h = (h + 1) % SIZE;
-    }
 
-    if(del != -1)
-        h = del;
-
-    buck[h].key = idx;
-    buck[h].val = num;
-    buck[h].used = 1;
+    b[h].key = key;
+    b[h].val = num;
+    b[h].used = 1;
 }
 
-void removeBucket(struct Bucket buck[], int idx)
+bool containsNearbyAlmostDuplicate(int* nums, int n, int indexDiff, int valueDiff)
 {
-    int h = hash(idx);
+    if(indexDiff <= 0 || valueDiff < 0) return false;
 
-    while(buck[h].used != 0)
-    {
-        if(buck[h].used == 1 && buck[h].key == idx)
-        {
-            buck[h].used = 2;
-            return;
-        }
-
-        h = (h + 1) % SIZE;
-    }
-}
-
-bool containsNearbyAlmostDuplicate(int* nums, int numsSize, int indexDiff, int valueDiff)
-{
-    if(indexDiff <= 0 || valueDiff < 0)
-        return false;
-
+    struct Bucket b[SIZE] = {0};
     int width = valueDiff + 1;
 
-    struct Bucket buck[SIZE] = {0};
-
-    for(int i = 0; i < numsSize; i++)
+    for(int i = 0; i < n; i++)
     {
         int idx = getIdx(nums[i], width);
 
-        if(search(buck, idx, nums[i], valueDiff) ||
-           search(buck, idx - 1, nums[i], valueDiff) ||
-           search(buck, idx + 1, nums[i], valueDiff))
+        if(search(b, idx, nums[i], valueDiff) ||
+           search(b, idx-1, nums[i], valueDiff) ||
+           search(b, idx+1, nums[i], valueDiff))
             return true;
 
-        insert(buck, idx, nums[i]);
+        insert(b, idx, nums[i]);
 
         if(i >= indexDiff)
         {
-            int oldIdx = getIdx(nums[i - indexDiff], width);
-            removeBucket(buck, oldIdx);
+            int old = getIdx(nums[i-indexDiff], width);
+            int h = hash(old);
+
+            while(b[h].used)
+            {
+                if(b[h].used == 1 && b[h].key == old)
+                {
+                    b[h].used = 2;
+                    break;
+                }
+                h = (h+1) % SIZE;
+            }
         }
     }
-
     return false;
 }
