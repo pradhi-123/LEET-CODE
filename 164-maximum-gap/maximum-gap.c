@@ -3,14 +3,11 @@ int maximumGap(int* nums, int numsSize)
 {
     if(numsSize < 2)
         return 0;
-
     int min = nums[0], max = nums[0];
-
     for(int i = 1; i < numsSize; i++)
     {
         if(nums[i] < min)
             min = nums[i];
-
         if(nums[i] > max)
             max = nums[i];
     }
@@ -18,13 +15,10 @@ int maximumGap(int* nums, int numsSize)
     if(min == max)
         return 0;
 
-    int width = ((long long)max - min + numsSize - 2) / (numsSize - 1);
-
-    int k = ((long long)max - min) / width + 1;
-
+    int width = (max - min + numsSize - 2) / (numsSize - 1);
+    int k = (max - min) / width + 1;
     int buck[k][2];
     int count[k];
-
     for(int i = 0; i < k; i++)
         count[i] = 0;
     for(int i = 0; i < numsSize; i++)
@@ -43,7 +37,6 @@ int maximumGap(int* nums, int numsSize)
             if(nums[i] > buck[idx][1])
                 buck[idx][1] = nums[i];
         }
-
         count[idx]++;
     }
     int ans = 0;
