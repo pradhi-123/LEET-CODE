@@ -3,14 +3,17 @@
 
 #define SIZE 200003
 
-struct Bucket {
-    int key, val, used;
+struct node {
+    int key;
+    int val;
+    int used;
 };
 
 int getIdx(int num, int width)
 {
     if(num < 0)
         return (num + 1) / width - 1;
+
     return num / width;
 }
 
@@ -21,65 +24,60 @@ int hash(int key)
     return h;
 }
 
-bool search(struct Bucket b[], int key, int num, int diff)
-{
-    int h = hash(key);
-
-    while(b[h].used)
-    {
-        if(b[h].used == 1 && b[h].key == key)
-            return abs(num - b[h].val) <= diff;
-
-        h = (h + 1) % SIZE;
-    }
-    return false;
-}
-
-void insert(struct Bucket b[], int key, int num)
-{
-    int h = hash(key);
-
-    while(b[h].used == 1)
-        h = (h + 1) % SIZE;
-
-    b[h].key = key;
-    b[h].val = num;
-    b[h].used = 1;
-}
-
 bool containsNearbyAlmostDuplicate(int* nums, int n, int indexDiff, int valueDiff)
 {
-    if(indexDiff <= 0 || valueDiff < 0) return false;
+    if(indexDiff <= 0 || valueDiff < 0)
+        return false;
 
-    struct Bucket b[SIZE] = {0};
+    struct node buck[SIZE] = {0};
     int width = valueDiff + 1;
 
     for(int i = 0; i < n; i++)
     {
         int idx = getIdx(nums[i], width);
 
-        if(search(b, idx, nums[i], valueDiff) ||
-           search(b, idx-1, nums[i], valueDiff) ||
-           search(b, idx+1, nums[i], valueDiff))
-            return true;
+        for(int j = idx - 1; j <= idx + 1; j++)
+        {
+            int h = hash(j);
 
-        insert(b, idx, nums[i]);
+            while(buck[h].used != 0)
+            {
+                if(buck[h].used == 1 && buck[h].key == j)
+                {
+                    if(abs(nums[i] - buck[h].val) <= valueDiff)
+                        return true;
+                    break;
+                }
+
+                h = (h + 1) % SIZE;
+            }
+        }
+
+        int h = hash(idx);
+
+        while(buck[h].used == 1)
+            h = (h + 1) % SIZE;
+
+        buck[h].key = idx;
+        buck[h].val = nums[i];
+        buck[h].used = 1;
 
         if(i >= indexDiff)
         {
-            int old = getIdx(nums[i-indexDiff], width);
-            int h = hash(old);
+            int old = getIdx(nums[i - indexDiff], width);
+            h = hash(old);
 
-            while(b[h].used)
+            while(buck[h].used != 0)
             {
-                if(b[h].used == 1 && b[h].key == old)
+                if(buck[h].used == 1 && buck[h].key == old)
                 {
-                    b[h].used = 2;
+                    buck[h].used = 2;
                     break;
                 }
-                h = (h+1) % SIZE;
+                h = (h + 1) % SIZE;
             }
         }
     }
+
     return false;
 }
